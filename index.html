@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="h-full bg-neutral-950 text-slate-100">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Protocolo 48H - Performance & Objetivos</title>
+    <!-- PWA & Mobile Web App Meta Tags -->
+    <meta name="theme-color" content="#090405">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Protocolo 48H">
+    <link rel="manifest" href='data:application/manifest+json,{"name":"Protocolo 48H - Performance","short_name":"Protocolo 48H","start_url":"./index.html","display":"standalone","background_color":"#090405","theme_color":"#090405","icons":[{"src":"https://cdn-icons-png.flaticon.com/512/1256/1256650.png","sizes":"512x512","type":"image/png"}]}'>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Canvas Confetti -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                        outfit: ['Outfit', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#fef2f2',
+                            500: '#ef4444',
+                            600: '#dc2626',
+                            700: '#b91c1c',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #090405;
+        }
+        .font-outfit {
+            font-family: 'Outfit', sans-serif;
+        }
+        .glass-card {
+            background: rgba(18, 10, 12, 0.75);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .glass-card-interactive {
+            background: rgba(18, 10, 12, 0.75);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .glass-card-interactive:hover {
+            border-color: rgba(239, 68, 68, 0.4);
+            transform: translateY(-2px);
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: rgba(20, 10, 12, 0.6);
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: rgba(127, 29, 29, 0.8);
+            border-radius: 9999px;
+        }
+        .pulse-ring {
+            animation: pulseGlow 2s infinite;
+        }
+        @keyframes pulseGlow {
+            0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.4); }
+            70% { box-shadow: 0 0 0 15px rgba(239, 68, 68, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col text-slate-100 antialiased selection:bg-red-600 selection:text-white">
+
+    <!-- Top Header -->
+    <header class="sticky top-0 z-40 bg-neutral-950/90 backdrop-blur-md border-b border-red-950/60">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-red-600/10 border border-red-500/30 flex items-center justify-center text-red-500 font-bold text-lg shadow-lg shadow-red-950/50">
+                    <i class="fa-solid fa-fire-flame-curved"></i>
+                </div>
+                <div>
+                    <h1 class="text-base sm:text-lg font-bold font-outfit tracking-wide text-white leading-tight">
+                        PROTOCOLO 48H
+                    </h1>
+                    <p class="text-xs text-red-400/90 font-medium">Ciclo 48h Jejum &rarr; 24h Refeed</p>
+                </div>
+            </div>
+
+            <!-- Global Action Controls -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <button id="pwaInstallBtn" onclick="installPWA()" class="hidden px-2.5 py-1.5 rounded-lg text-xs font-bold bg-red-600 text-white hover:bg-red-500 transition-all flex items-center gap-1.5 shadow-md shadow-red-950/40">
+                    <i class="fa-solid fa-mobile-screen-button"></i>
+                    <span>Instalar App</span>
+                </button>
+                <div id="saveStatusBadge" class="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-red-500/10 text-red-400 border border-red-500/20">
+                    <span class="w-2 h-2 rounded-full bg-red-500 animate-pulse"></span>
+                    <span id="saveStatusText">Salvo no navegador</span>
+                </div>
+                <button onclick="exportData()" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold glass-card hover:bg-neutral-800 text-slate-300 transition-all flex items-center gap-1.5 border-neutral-800" title="Exportar Backup JSON">
+                    <i class="fa-solid fa-download text-red-400"></i>
+                    <span class="hidden md:inline">Backup</span>
+                </button>
+                <button onclick="triggerImport()" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold glass-card hover:bg-neutral-800 text-slate-300 transition-all flex items-center gap-1.5 border-neutral-800" title="Importar Backup JSON">
+                    <i class="fa-solid fa-upload text-red-400"></i>
+                    <span class="hidden md:inline">Restaurar</span>
+                </button>
+                <input type="file" id="importFileInput" onchange="importData(event)" class="hidden" accept=".json">
+                <button onclick="openResetModal()" class="px-3 py-1.5 rounded-lg text-xs font-semibold glass-card hover:bg-red-600/30 hover:text-red-300 text-slate-400 transition-all flex items-center gap-1.5 border-neutral-800">
+                    <i class="fa-solid fa-rotate-right"></i>
+                    <span class="hidden sm:inline">Reiniciar Tudo</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <nav class="bg-neutral-900/80 border-b border-red-950/40 sticky top-16 z-30 backdrop-blur-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex overflow-x-auto custom-scrollbar gap-1 sm:gap-2 py-2">
+            <button onclick="switchTab('dashboard')" id="tab-dashboard" class="tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-2 whitespace-nowrap transition-all bg-red-600 text-white shadow-md shadow-red-950/40">
+                <i class="fa-solid fa-chart-pie"></i> Painel Geral
+            </button>
+            <button onclick="switchTab('calendar')" id="tab-calendar" class="tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-2 whitespace-nowrap transition-all text-slate-400 hover:text-white hover:bg-neutral-800/60">
+                <i class="fa-solid fa-calendar-days"></i> Calendário 30 Dias
+            </button>
+            <button onclick="switchTab('workout')" id="tab-workout" class="tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-2 whitespace-nowrap transition-all text-slate-400 hover:text-white hover:bg-neutral-800/60">
+                <i class="fa-solid fa-dumbbell"></i> Treino Interativo (20 min)
+            </button>
+            <button onclick="switchTab('nutrition')" id="tab-nutrition" class="tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-2 whitespace-nowrap transition-all text-slate-400 hover:text-white hover:bg-neutral-800/60">
+                <i class="fa-solid fa-bowl-rice"></i> Refeed & Água
+            </button>
+        </div>
+    </nav>
+
+    <!-- Main Container -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+        <!-- TAB 1: DASHBOARD -->
+        <section id="sec-dashboard" class="space-y-6">
+            
+            <!-- Welcome & Motivation Banner -->
+            <div class="relative overflow-hidden rounded-3xl bg-gradient-to-r from-neutral-950 via-red-950/40 to-neutral-950 border border-red-500/30 p-6 sm:p-8 shadow-2xl">
+                <div class="absolute -right-10 -bottom-10 w-60 h-60 bg-red-600/10 rounded-full blur-3xl pointer-events-none"></div>
+                <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+                    <div class="space-y-2 max-w-2xl">
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold bg-red-500/10 border border-red-500/30 text-red-400">
+                            <i class="fa-solid fa-bolt"></i> Meta 30 Dias Activa
+                        </div>
+                        <h2 class="text-2xl sm:text-4xl font-black font-outfit tracking-tight text-white">
+                            Pronto. Executa.
+                        </h2>
+                        <p class="text-sm sm:text-base text-slate-300 font-normal leading-relaxed">
+                            Acompanhe seu progresso diário do protocolo 48 horas de jejum intercalado e execute seus treinos de calistenia em alta performance.
+                        </p>
+                    </div>
+
+                    <div class="flex items-center gap-4 bg-neutral-950/80 p-4 rounded-2xl border border-neutral-800">
+                        <div class="text-center">
+                            <span class="text-xs text-slate-400 uppercase tracking-wider font-semibold block">Progresso</span>
+                            <span id="overallProgressPercent" class="text-3xl font-extrabold font-outfit text-red-500">0%</span>
+                        </div>
+                        <div class="h-10 w-[1px] bg-neutral-800"></div>
+                        <div class="text-center">
+                            <span class="text-xs text-slate-400 uppercase tracking-wider font-semibold block">Dia Atual</span>
+                            <span id="currentDayBadge" class="text-2xl font-extrabold font-outfit text-white">1 / 30</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Expected Results & Core Metrics -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                
+                <!-- Target Weight Loss -->
+                <div class="glass-card p-5 rounded-2xl flex flex-col justify-between relative overflow-hidden">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Resultado Esperado (Balança)</span>
+                        <div class="w-8 h-8 rounded-lg bg-red-500/10 text-red-400 flex items-center justify-center">
+                            <i class="fa-solid fa-scale-unbalanced-flip"></i>
+                        </div>
+                    </div>
+                    <div class="text-3xl font-black font-outfit text-white my-1">
+                        -8 a -12 <span class="text-lg font-medium text-slate-400">kg</span>
+                    </div>
+                    <p class="text-xs text-slate-400 mt-2 flex items-center gap-1">
+                        <i class="fa-solid fa-circle-check text-red-500"></i> Perda total estimada em 30 dias
+                    </p>
+                </div>
+
+                <!-- Target Fat Loss -->
+                <div class="glass-card p-5 rounded-2xl flex flex-col justify-between relative overflow-hidden">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Gordura Real Eliminada</span>
+                        <div class="w-8 h-8 rounded-lg bg-rose-500/10 text-rose-400 flex items-center justify-center">
+                            <i class="fa-solid fa-fire text-rose-500"></i>
+                        </div>
+                    </div>
+                    <div class="text-3xl font-black font-outfit text-rose-500 my-1">
+                        -4 a -6 <span class="text-lg font-medium text-slate-400">kg</span>
+                    </div>
+                    <p class="text-xs text-slate-400 mt-2 flex items-center gap-1">
+                        <i class="fa-solid fa-bullseye text-rose-500"></i> Redução direta de gordura visceral/subcutânea
+                    </p>
+                </div>
+
+                <!-- Fasting & Refeed Status Today -->
+                <div id="todayStatusCard" class="glass-card p-5 rounded-2xl border-red-500/40 flex flex-col justify-between relative">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Status de Hoje (Dia <span id="todayCardNum">1</span>)</span>
+                        <span id="todayStatusBadge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-red-500/20 text-red-300 border border-red-500/30">
+                            Jejum (48h)
+                        </span>
+                    </div>
+                    <div class="my-1">
+                        <div id="todayWorkoutDesc" class="text-lg font-bold font-outfit text-white flex items-center gap-2">
+                            <i class="fa-solid fa-dumbbell text-red-500"></i> 20 min Calistenia
+                        </div>
+                        <p id="todayNutriDesc" class="text-xs text-slate-300 mt-1">
+                            <i class="fa-solid fa-droplet text-red-400"></i> Água c/ Sal: 3L + 5g Sal
+                        </p>
+                    </div>
+                    <button onclick="switchTab('workout')" class="mt-3 w-full py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white font-extrabold text-xs tracking-wider uppercase transition-all flex items-center justify-center gap-2 shadow-lg shadow-red-950/40">
+                        <i class="fa-solid fa-play"></i> Iniciar Treino de Hoje
+                    </button>
+                </div>
+
+            </div>
+
+            <!-- Quick Action Cards Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                
+                <!-- Quick Hydration Tracker -->
+                <div class="glass-card p-6 rounded-3xl space-y-4">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-red-500/10 border border-red-500/30 flex items-center justify-center text-red-400">
+                                <i class="fa-solid fa-bottle-water text-xl"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-white font-outfit text-lg">Hidratação & Sal em Jejum</h3>
+                                <p class="text-xs text-slate-400">Meta: 3 Litros d'água + 5g de Sal</p>
+                            </div>
+                        </div>
+                        <span id="waterLitersText" class="text-2xl font-black font-outfit text-red-500">0.0 / 3.0 L</span>
+                    </div>
+
+                    <!-- Water visual bar -->
+                    <div class="w-full bg-neutral-900 h-3 rounded-full overflow-hidden border border-neutral-800">
+                        <div id="waterProgressBar" class="bg-gradient-to-r from-red-600 to-rose-500 h-full w-0 transition-all duration-300"></div>
+                    </div>
+
+                    <div class="flex flex-wrap gap-2 pt-2">
+                        <button onclick="addWater(250)" class="flex-1 py-2 px-3 rounded-xl bg-neutral-900 hover:bg-neutral-800 border border-neutral-800 text-xs font-semibold text-red-300 transition-all flex items-center justify-center gap-1.5">
+                            <i class="fa-solid fa-plus text-xs"></i> 250ml
+                        </button>
+                        <button onclick="addWater(500)" class="flex-1 py-2 px-3 rounded-xl bg-neutral-900 hover:bg-neutral-800 border border-neutral-800 text-xs font-semibold text-red-300 transition-all flex items-center justify-center gap-1.5">
+                            <i class="fa-solid fa-plus text-xs"></i> 500ml
+                        </button>
+                        <button onclick="toggleSaltCheck()" id="saltToggleBtn" class="py-2 px-4 rounded-xl bg-neutral-900 hover:bg-neutral-800 border border-neutral-800 text-xs font-semibold text-slate-400 transition-all flex items-center gap-2">
+                            <i id="saltIcon" class="fa-regular fa-square text-slate-500"></i>
+                            <span>5g Sal Consumido</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Weight Tracking Card -->
+                <div class="glass-card p-6 rounded-3xl space-y-4">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-red-500/10 border border-red-500/30 flex items-center justify-center text-red-400">
+                                <i class="fa-solid fa-weight-scale text-xl"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-white font-outfit text-lg">Acompanhamento do Peso</h3>
+                                <p class="text-xs text-slate-400">Registre para medir seus resultados</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div class="bg-neutral-950/80 p-3 rounded-xl border border-neutral-800">
+                            <label class="text-[10px] text-slate-400 uppercase font-bold block mb-1">Peso Inicial (kg)</label>
+                            <input type="number" id="startWeightInput" step="0.1" placeholder="Ex: 85.0" oninput="saveWeightData()" onchange="saveWeightData()" class="w-full bg-neutral-900 border border-neutral-700 rounded-lg px-3 py-1.5 text-sm font-bold text-white focus:outline-none focus:border-red-500">
+                        </div>
+                        <div class="bg-neutral-950/80 p-3 rounded-xl border border-neutral-800">
+                            <label class="text-[10px] text-slate-400 uppercase font-bold block mb-1">Peso Atual (kg)</label>
+                            <input type="number" id="currentWeightInput" step="0.1" placeholder="Ex: 80.0" oninput="saveWeightData()" onchange="saveWeightData()" class="w-full bg-neutral-900 border border-neutral-700 rounded-lg px-3 py-1.5 text-sm font-bold text-red-400 focus:outline-none focus:border-red-500">
+                        </div>
+                    </div>
+
+                    <div class="p-3 bg-red-500/10 rounded-xl border border-red-500/20 flex items-center justify-between">
+                        <span class="text-xs font-semibold text-slate-300">Total Eliminado até agora:</span>
+ 
